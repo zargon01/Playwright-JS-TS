@@ -1,0 +1,236 @@
+#Playwright 
+https://playwright.dev/docs/intro
+
+Why Playwright -
+    1. Auto-wait
+    2. Cross Browser Compatibility (Chromium based, Firefox, Safari - Webkit, Opera)
+    3. Multiplatoform (Windows, MacOS, Linux, Mobile Emulation)
+    4. Multilingual (JS, TS, Java, Python, C# - dotnet)
+
+Advanced Benifits- 
+    1. Tracing and Debugging
+    2. Network Interception
+    3. Browser Context Management
+    4. Codegen Tool
+
+Playwright has 4 fixtures 
+    1. Browser
+    2. Page
+    3.
+    4.
+
+By default the timeout for each test case is 30s
+Playwright only supports css selectors, optional can be XPATH
+we can use * to give partial text
+example - [style*='block'] when the style is 'display: block'
+playwright inspector 
+
+Choosing selectors
+    If ID is present then 
+    tagname#id or #id
+
+    If class is present then 
+    tagname.class or .class
+
+    If attribute then 
+    [attribute = 'value']
+
+    If text then 
+    text = ''
+    page.locator("tagname:has-text('text')")
+
+    If parent to child
+    parenttagname >> childtagname
+    .cardbody a
+        an anchor tag in the cardbody
+
+Special Locators
+    Get an element by label -
+        await page.getByLabel("text in the label tag")
+            we can directly do operations on this
+            cannot be used where we have input areas
+            can work for areas where the action element is present in the label
+            eg. <label>LabelName <input type='type'/></label>
+            can also work if it is associated properly
+    Get an element by placeholder -
+        await page.getByPlaceholder('placeholder text')
+    Get an element by the role - 
+        await page.getByRole("role",{name: 'value'})
+    Get an element by text -
+        await page.getByText("text")
+    Chaining
+        await page.locator("css selector").filter({attribute:'value'}).getByRole("role")
+
+Actions 
+    Send Keys - await page.locator(locator).fill("value");
+        If we fill blank value then it clears the existing data eg. fill("")
+    Click - await page.locator(locator).click();
+    text -  await page.locator(locator).textContent();
+            only works for the elements attached to the DOM 
+            If we want to get runtime changes we can use 
+            await page.locator(locator).inputValue();
+    count - const count = await page.locator("locator").count() 
+
+    pause - await page.pause() 
+    split the text - text.split(" ")-> splits based on the white space
+
+    check if is visible - .isVisible()  
+
+    check a checkbox or radiobutton - .check()
+
+    select option - .selectOption('option')
+
+    type sequentially - await.locator.pressSequentially('word',{delay:100})
+
+    go back - await page.goBack()
+    go forward - await page.goForward()
+
+    hover - await page.locator("locator").hover()
+
+    iframe - await page.frameLocator("locator")
+
+    select element in visible mode 
+        await page.locator("locator:visible")
+
+Chaining Locators 
+Traverse through list of products
+    1. get the count of all te products 
+        const count = await products.count()
+    2. for loop
+        for (i=0;i<count,++i){
+            if(await products.nth(i).locator('locator').textContent() === productName)
+            {
+                await products.nth(i).locator('locator').click()
+                break;
+            }
+        }
+
+Assertions 
+    assert in - 
+        await expect (locator).toContainText('substring');
+    assert is checked - 
+        await expect(page.locator("locator")).toBeChecked()
+    to check if it is unchecked - 
+        expect(await page.locator('locator').isChecked()).toBeFalsy()  // toBeTruthy()
+    assert if an attribute exists -
+        await expect(page.locator('locator')).toHaveAttribute('type','value')
+
+    assert if the element is visible -
+        await expect(locator).toBeVisible()
+    
+    assert if the element is hidden -
+        await expect(locator).toBeHidden()
+
+    await should be applied in the scope the action is going to be performed
+    await expect(page.locator("locator")).toBeChecked() -> Here the action is being performed after the expect 
+    expect(await page.locator('locator').isChecked()).toBeFalsy() -> Here the action is being performed in the expect.
+    await should always be applied where the action is being performed
+
+Get Text from Elements
+    First Element
+        to get the first element or nth element in the array of retrieved locators we can use 
+        await page.locator("css selector").nth(i)
+        await page.locator("css selector").first()
+        await page.locator("css selector").filter({attribute:'value'})
+    All Elements 
+        const allTitles = await page.locator("css selector").allTextContents();
+
+Waiting Mechanisms
+    await.page.waitForLoadState('networkidle')
+    await.page.locator("locator").waitFor()
+        works only for single element because if there are muliple elements it doesnt know what element to wait for 
+        so we can use 
+        await.page.locator("locator").first().waitFor()
+
+Handeling Dropdown
+    1. Static Dropdown - 
+        await page.locator("select locator").selectOption("value")
+    2. Dynamic Dropdown -
+
+Handeling Radio Buttons
+    simply get the css locator and click
+    verify the option is selected
+    await expect(page.locator("locator")).toBeChecked()
+    await page.locator("locator").isChecked() -> returns bool value
+
+Handeling Checkbox
+    Simply click
+    To uncheck use -> await page.locator("locator").uncheck()
+    to check if it is unchecked -> expect(await page.locator('locator').isChecked()).toBeFalsy()  // toBeTruthy()
+
+Switch tab
+    1.  First we need to open the new page and wait for it to open so we say 
+        const newPage = context.waitForEvent('page') -> It waits for a new page to open and stores the context in the variable
+        It waits for a new page and once the event is triggered, it returns the object of the new page which we store in a variable
+        Then we can use that variable to access the new page
+    2.  The event listener should be placed before the new page is opened as it waits and listens for the event.
+        If the event is already triggered then it will wait for the next event to trigger.
+        So we have to call it before the event that triggers the new page.
+        We also cannot add avait to this line as there is no condition.
+    3.  Both the steps should happen simaltaneously.
+        We need to tie them for that we use 
+        const [newPage]=Promise.all(
+            [
+                context.waitForEvent('page'),
+                documentLink.click(),
+            ])
+        It wraps the steps in an array to execute.
+        It comes out of the array block only if all the steps in that array are fulfilled.
+        It will keep on iterating them untill they are successfully fulfilled.
+        If any is rejected then the script will fail.
+        It needs to return fulfilled promises into an index.
+    4.  Now we have newPage and we can continue to the next process.
+
+Promise
+    When we execute a step in JS it should immediately return the status of that operation which is called as promise.
+    In JS there are 3 states of Promise
+        1. Promise Pending 
+            Step is still in the process of execution
+            But it still won't wait for it and go for next step
+        2. Promise Rejected
+            The step is failed due to some reason.
+        3. Promise Fulfilled
+            The step is successfully executed and the expected output is returned.
+
+Handeling Calander
+    1. Select the whole calendar input element which opens the calendar.
+    2. 
+
+Reports
+    HTML - (playwright-report)
+        Includes Trace, Screenshots
+        to open trace navigate to trace.playwright.dev and upload the trace filter
+        to open the html report we can directly open the html file or serve it
+        trace: 'retain-on-failure' used only for failure so it is not memory heavy
+
+Handeling Popups (Dialogue)-
+    page.on("dialog",dialog=>dialog.accept()) - choose the positive option in popup
+    page.on("dialog",dialog=>dialog.dismiss()) - choose the negative option in popup
+
+Handeling iframe
+    1. store the frame in a variable
+        const framePage = await.frameLocator("locator");
+
+    2. do operations on framepage
+
+API Testing -
+    1. First import request which is essential to make any api calls
+    const{test,expect,request} require('@playwright/test')
+    //there is also beforeEach()
+    const loginPayload = {"payload data"} // it is a javascript object or JSON and shouldnt have quotes for key
+    let token;
+    test.beforeAll(async ()=>
+    {
+        const apiContext = await request.newContent();
+        const loginResponse = await apiContext.post("url",{data:loginPayload})
+        expect(loginResponse.ok()).toBeTruthy();
+        const loginResponseJson = loginResponse.json()
+        token = loginResponseJson.token;
+    })
+
+    2. To insert the token
+        await page.addInitScript(value=>{window.localStorage.setItem('token',value);},token);
+
+
+
+Section 10 completed

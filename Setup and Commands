@@ -1,0 +1,21 @@
+Start a npm project for playwright
+Initialize playwright framework
+    npm init playwright
+
+test the script
+    npx playwright test
+
+run in headed mode 
+    npx playwright test --headed
+
+run only one test file
+    npx playwright test folder/filename
+
+UI Interface
+    npx playwright test --ui
+
+Debug Mode
+    npx playwright test filename --debug
+
+Codegen
+    npx playwright codegen target_url
